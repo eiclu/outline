@@ -58,14 +58,13 @@ router.post(
       where = { ...where, actorId };
     }
 
-    // Non-admins must specify either documentId or collectionId to use the read policy
-    if (!user.isAdmin && !documentId && !collectionId) {
+    // Non-admins must specify documentId
+    if (!user.isAdmin && !documentId) {
       authorize(user, "listAllEvents", user.team);
     }
 
     if (documentId) {
-      const document = await Document.findByPk(documentId, {
-        userId: user.id,
+      const document = await Document.findByPkWithCtx(ctx, documentId, {
         includeContent: false,
       });
       authorize(user, "read", document);
@@ -73,9 +72,7 @@ router.post(
     }
 
     if (collectionId) {
-      const collection = await Collection.findByPk(collectionId, {
-        userId: user.id,
-      });
+      const collection = await Collection.findByPkWithCtx(ctx, collectionId);
       authorize(user, "read", collection);
       where = { ...where, collectionId };
     }
