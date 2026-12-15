@@ -100,6 +100,7 @@ import {
 } from "@server/presenters";
 import DocumentImportTask from "@server/queues/tasks/DocumentImportTask";
 import EmptyTrashTask from "@server/queues/tasks/EmptyTrashTask";
+import { sequelize } from "@server/storage/database";
 import FileStorage from "@server/storage/files";
 import type { Context } from "@server/types";
 import { toHookContext } from "@server/context";
@@ -108,7 +109,10 @@ import { convertBareUrlsToEmbedMarkdown } from "@server/utils/embeds";
 import { getClientAbortSignal, streamZipResponse } from "@server/utils/koa";
 import { QueryHelper } from "@server/storage/QueryHelper";
 import { getTeamFromContext } from "@server/utils/passport";
-import pagination, { paginateQuery } from "../middlewares/pagination";
+import pagination, {
+  paginateQuery,
+  stableOrder,
+} from "../middlewares/pagination";
 import * as T from "./schema";
 import {
   loadPublicShare,
@@ -368,7 +372,7 @@ router.post(
               ],
             ]
           : undefined
-        : [[sort, direction]];
+        : stableOrder(sort, direction);
 
     const includeDrafts =
       !!statusFilter?.includes(StatusFilter.Draft) || filterIncludesDrafts;
@@ -447,7 +451,7 @@ router.post(
         },
         ...(collectionId && { collectionId }),
       },
-      order: [[sort, direction]],
+      order: stableOrder(sort, direction),
       offset: ctx.state.pagination.offset,
       limit: ctx.state.pagination.limit,
     });
@@ -490,7 +494,7 @@ router.post(
       includeDrafts: true,
       where,
       paranoid: false,
-      order: [[sort, direction]],
+      order: stableOrder(sort, direction),
       offset: ctx.state.pagination.offset,
       limit: ctx.state.pagination.limit,
     });
@@ -586,7 +590,7 @@ router.post(
     const documents = await Document.findAllWithCtx(ctx, {
       includeDrafts: true,
       where,
-      order: [[sort, direction]],
+      order: stableOrder(sort, direction),
       offset: ctx.state.pagination.offset,
       limit: ctx.state.pagination.limit,
     });
@@ -1744,7 +1748,6 @@ router.post(
   auth(),
   rateLimiter(RateLimiterStrategy.TwentyFivePerMinute),
   validate(T.DocumentsCreateSchema),
-  transaction(),
   async (ctx: Context<T.DocumentsCreateReq>) => {
     const {
       id,
@@ -1781,38 +1784,41 @@ router.post(
     // Pre-process text to convert bare embed URLs to markdown link format
     const processedText = text ? convertBareUrlsToEmbedMarkdown(text) : text;
 
-    const document = await documentCreator(ctx, {
-      id,
-      title,
-      text: processedText
-        ? await TextHelper.replaceImagesWithAttachments(
-            ctx,
-            processedText,
-            user
-          )
-        : processedText,
-      icon,
-      color,
-      createdAt,
-      publish,
-      index,
-      collectionId: collection?.id,
-      parentDocumentId,
-      template,
-      fullWidth,
-      preferences,
-      editorVersion,
-      ownerIds,
+    // Fetch remote images before the transaction opens, as this can be slow.
+    const replacedText = processedText
+      ? await TextHelper.replaceImagesWithAttachments(ctx, processedText, user)
+      : processedText;
+
+    await sequelize.transaction(async (transaction) => {
+      ctx.transaction = transaction;
+
+      const document = await documentCreator(ctx, {
+        id,
+        title,
+        text: replacedText,
+        icon,
+        color,
+        createdAt,
+        publish,
+        index,
+        collectionId: collection?.id,
+        parentDocumentId,
+        template,
+        fullWidth,
+        preferences,
+        editorVersion,
+        ownerIds,
+      });
+
+      if (collection) {
+        document.collection = collection;
+      }
+
+      ctx.body = {
+        data: await presentDocument(ctx, document),
+        policies: presentPolicies(user, [document]),
+      };
     });
-
-    if (collection) {
-      document.collection = collection;
-    }
-
-    ctx.body = {
-      data: await presentDocument(ctx, document),
-      policies: presentPolicies(user, [document]),
-    };
   }
 );
 
