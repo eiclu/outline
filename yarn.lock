@@ -1608,10 +1608,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@css-inline/css-inline-wasm@npm:^0.25.0":
-  version: 0.25.0
-  resolution: "@css-inline/css-inline-wasm@npm:0.25.0"
-  checksum: 10c0/08e98098ba284e9799db493d29e205b13530758d3a026eb1ac7e4cc70294030a0846c8c741b4e643abc008c4b4b33b9433ea0fa347d23f1ec2df8aecf45094b9
+"@css-inline/css-inline-wasm@npm:^0.27.0":
+  version: 0.27.0
+  resolution: "@css-inline/css-inline-wasm@npm:0.27.0"
+  checksum: 10c0/d64a5c55f7486cb30e8f7ec73429a6f3623d2e727ef2087e082a6f71e4ec01cb7083e9b1dc744e587ce76535dd1f6a9aff47e80f5811e9c825d226ae7f877559
   languageName: node
   linkType: hard
 
@@ -14779,7 +14779,7 @@ __metadata:
     "@bull-board/api": "npm:^6.21.3"
     "@bull-board/koa": "npm:^6.21.3"
     "@bull-board/ui": "npm:^6.21.3"
-    "@css-inline/css-inline-wasm": "npm:^0.25.0"
+    "@css-inline/css-inline-wasm": "npm:^0.27.0"
     "@dnd-kit/core": "npm:^6.3.1"
     "@dnd-kit/modifiers": "npm:^9.0.0"
     "@dnd-kit/sortable": "npm:^10.0.0"
@@ -14979,7 +14979,7 @@ __metadata:
     react-day-picker: "npm:^10.0.3"
     react-dom: "npm:^19.3.1"
     react-dropzone: "npm:^20.2.3"
-    react-hook-form: "npm:^7.92.0"
+    react-hook-form: "npm:^7.93.0"
     react-i18next: "npm:^12.3.1"
     react-merge-refs: "npm:^3.0.2"
     react-remove-scroll: "npm:^2.7.2"
@@ -16480,16 +16480,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:^7.92.0":
-  version: 7.92.0
-  resolution: "react-hook-form@npm:7.92.0"
+"react-hook-form@npm:^7.93.0":
+  version: 7.93.0
+  resolution: "react-hook-form@npm:7.93.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/afed3d373c8f61bf019d82e92ff13dd41d39027b5c70332268f79a8bdcbea476798ffa9b4081df832dd6993e995092b2bc0788d24e51df173720ec57478a1631
+  checksum: 10c0/488309377a88221a75395db38ee5068118323f45cd174aa2fe1d3bc298df150c5de7f5b565e3a91ac4992b17efc4d7d2ef1d38d134f0c0f55ca80a1fbde6b070
   languageName: node
   linkType: hard
 
