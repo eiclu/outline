@@ -644,7 +644,8 @@ const noticeStyle = () => css`
       background: none;
     }
 
-    .${EditorStyleHelper.codeBlock}.with-line-numbers::after {
+    .${EditorStyleHelper.codeBlock}.with-line-numbers
+    .${EditorStyleHelper.codeBlockLineNumber} {
       background: var(--notice-code-background);
     }
 
@@ -2998,6 +2999,11 @@ th:has(> .${EditorStyleHelper.tableFilterButton}.active) {
       : `
   /* the padding overlaps the block above, which must stay clickable */
   pointer-events: none;
+
+  /* keeps the scrollbar visible and draggable after the pointer comes from the table */
+  &:hover {
+    pointer-events: auto;
+  }
 
   /* fades the block above behind the controls, it does not scroll with the table */
   &:has(.${EditorStyleHelper.tableGripColumn}) {
