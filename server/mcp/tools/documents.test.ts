@@ -66,6 +66,34 @@ describe("list_documents", () => {
     ).toBeUndefined();
   });
 
+  it.each([undefined, "pagination"])(
+    "returns nextOffset until the last page with query %s",
+    async (query) => {
+      const { user, accessToken } = await buildOAuthUser();
+      for (let i = 0; i < 2; i++) {
+        await buildDocument({
+          teamId: user.teamId,
+          userId: user.id,
+          title: "pagination",
+        });
+      }
+
+      const listPage = async (offset: number) => {
+        const res = await callMcpTool(server, accessToken, "list_documents", {
+          query,
+          offset,
+          limit: 1,
+        });
+        return parseMcpListContent<{ nextOffset?: number }>(
+          res?.result?.content
+        ).map((result) => result.nextOffset);
+      };
+
+      expect(await listPage(0)).toEqual([1]);
+      expect(await listPage(1)).toEqual([undefined]);
+    }
+  );
+
   it("does not return templates in recent documents", async () => {
     const { user, accessToken } = await buildOAuthUser();
     const collection = await buildCollection({
@@ -952,6 +980,30 @@ describe("update_document", () => {
     expect(document.title).toEqual(title);
     expect(document.text).toEqual(text);
     expect(document.revisionCount).toEqual(revisionCount);
+  });
+
+  it("rejects unknown parameters without changing the document", async () => {
+    const { user, accessToken } = await buildOAuthUser();
+    const document = await buildDocument({
+      teamId: user.teamId,
+      userId: user.id,
+      text: "original content",
+    });
+
+    const res = await callMcpTool(server, accessToken, "update_document", {
+      id: document.id,
+      mode: "append",
+      find: "original",
+      text: "replacement",
+    });
+
+    expect(res?.result?.isError).toBe(true);
+    expect(res?.result?.content?.[0]?.text).toContain(
+      'Unrecognized keys: "mode", "find"'
+    );
+
+    await document.reload();
+    expect(document.text).toEqual("original content");
   });
 
   it.each([undefined, "replace"])(
